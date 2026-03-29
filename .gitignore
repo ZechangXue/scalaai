@@ -1,0 +1,123 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.venv311/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+*.log
+
+# Model checkpoints (large files)
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+segmentation/checkpoints/
+
+# Caches (models / HF / pip build caches on servers)
+.cache/
+**/.cache/
+
+# Web training UI persisted data (cases/scores JSON)
+webapp/training_data/
+
+# Data directories
+segmentation/data/images/
+segmentation/data/masks/
+segmentation/data/masks_colored/
+segmentation/data/masks_visual/
+
+# Output directories
+segmentation/demo_outputs/
+segmentation/logs/
+segmentation/validation_predictions_*/
+segmentation/predictions_*/
+segmentation/inference_results/
+segmentation/frames_for_review/
+segmentation/comparison_visualizations/
+
+tracking/results/
+tracking/video_frames_*/
+tracking/tracking_results_*/
+
+llm/cache/
+llm/outputs/*.json
+
+# Web app uploads and temp files
+webapp/uploads/
+webapp/static/temp/
+
+# Images & videos (binary media — do not commit)
+# SVG 未忽略：常为小型矢量图标且为文本；若也不要 SVG，可加一行 *.svg
+*.jpg
+*.jpeg
+*.jfif
+*.png
+*.gif
+*.bmp
+*.webp
+*.tiff
+*.tif
+*.heic
+*.ico
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.wmv
+*.m4v
+*.mpeg
+*.mpg
+
+# 常见只含媒体/输出的目录（若目录里还有代码，请改规则或改用 git add -f）
+tracking_outputs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Test files
+test_*.mp4
+test_*.jpg
+test_*.png
+
+# Logs
+*.log
+nohup.out

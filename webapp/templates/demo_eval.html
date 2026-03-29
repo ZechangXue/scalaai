@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALA Demo — Calot 评估</title>
+    <link rel="stylesheet" href="/static/training-styles.css?v=1.5">
+    <link rel="stylesheet" href="/static/report-styles.css?v=1.3">
+    <style>
+        .demo-wrap { max-width: 960px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; }
+        .demo-header h1 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+        .demo-header p { color: #64748b; font-size: 0.9rem; margin-bottom: 1.25rem; }
+        .demo-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+        .demo-actions input[type=file] { font-size: 0.9rem; }
+        .demo-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+        #demoStatus { font-size: 0.875rem; color: #334155; min-height: 1.5rem; white-space: pre-wrap; }
+        #reportDisplayArea { margin-top: 1.5rem; }
+        .demo-note { font-size: 0.8rem; color: #94a3b8; margin-top: 0.5rem; }
+    </style>
+    <script>
+        window.USE_V4_SELECTOR = true;
+        window.USE_V2_ANALYZER = true;
+        window.USE_V2_FUSION = true;
+        window.USE_VLM_PIPELINE = true;
+        window.USE_REAL_VLM_SELECTOR = true;
+        window.USE_REAL_VLM_ANALYZER = true;
+        /* true：控制台输出 [VLM Pipeline] 步骤；不需要时改为 false 或 localStorage.removeItem('scala_debug_trace') */
+        window.SCALA_DEBUG_TRACE = true;
+        window.USE_CV_ASSIST = false;
+        window.USE_CV_ASSISTED_CLIPS = false;
+        window.SYNTHESIZE_DISPLAY_METRICS = true;
+    </script>
+</head>
+<body>
+    <div class="demo-wrap">
+        <div class="demo-header">
+            <h1>SCALA 演示：Calot 三角解剖（VLM-only）</h1>
+            <p>选择视频 → 等待分割与阶段 JSON → 自动评估该阶段并生成报告。无需填写病例信息。</p>
+        </div>
+        <div class="demo-actions">
+            <input type="file" id="demoFile" accept="video/mp4,video/*">
+            <button type="button" class="btn btn-primary" id="btnEval" disabled>评估</button>
+        </div>
+        <div id="demoStatus"></div>
+        <p class="demo-note">上传将固定为「不生成完整 CV state」（仅阶段时间轴），与主站「关闭 CV 辅助」一致。</p>
+        <video id="demoVideo" playsinline style="display:none;" crossorigin="anonymous"></video>
+        <video id="demoVideoOriginal" playsinline style="display:none;" crossorigin="anonymous"></video>
+        <div id="reportDisplayArea"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script src="/static/phase-moment-selector.js?v=1.2"></script>
+    <script src="/static/phase-moment-selector-v4.js?v=1.0"></script>
+    <script src="/static/phase-objectives.js?v=1.0"></script>
+    <script src="/static/phase-clip-config.js?v=1.1"></script>
+    <script src="/static/cv-key-frame-proposer.js?v=1.1"></script>
+    <script src="/static/phase-clip-generator.js?v=1.0"></script>
+    <script src="/static/dynamic-clip-reconstructor.js?v=1.1"></script>
+    <script src="/static/final-cvs-module.js?v=1.2"></script>
+    <script src="/static/phase-key-clip-selector.js?v=1.0"></script>
+    <script src="/static/phase-clip-analyzer.js?v=1.2"></script>
+    <script src="/static/phase-assessment-aggregator.js?v=1.4"></script>
+    <script src="/static/finding-driven-evidence-selector.js?v=1.2"></script>
+    <script src="/static/vlm-clip-prompts.js?v=1.1"></script>
+    <script src="/static/ctd-primary-metric.js?v=1.0"></script>
+    <script src="/static/vlm-clip-analyzer-adapter.js?v=1.2"></script>
+    <script src="/static/vlm-key-clip-selector-adapter.js?v=1.3"></script>
+    <script src="/static/vlm-pipeline-orchestrator.js?v=2.0"></script>
+    <script src="/static/phase-video-analyzer.js?v=1.2"></script>
+    <script src="/static/phase-video-analyzer-v2.js?v=1.0"></script>
+    <script src="/static/phase-temporal-aggregator.js?v=1.2"></script>
+    <script src="/static/phase-score-fusion.js?v=1.2"></script>
+    <script src="/static/phase-score-fusion-v2.js?v=1.0"></script>
+    <script src="/static/phase-scoring-service.js?v=1.7"></script>
+    <script src="/static/clinical-report-builder.js?v=1.3"></script>
+    <script src="/static/report-template.js?v=1.3"></script>
+    <script src="/static/demo-app.js?v=1.3"></script>
+</body>
+</html>

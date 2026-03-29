@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALA AI - Surgical Training Platform</title>
+    <link rel="stylesheet" href="/static/training-styles.css?v=1.5">
+    <link rel="stylesheet" href="/static/report-styles.css?v=1.3">
+</head>
+
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="top-navbar">
+        <div class="nav-brand">
+            <div class="brand-logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2"/>
+                    <path d="M16 8 L16 24 M8 16 L24 16" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span class="brand-name">SCALA AI</span>
+            </div>
+            <span class="brand-subtitle">Surgical Training Platform</span>
+        </div>
+        <div class="nav-menu">
+            <button class="nav-btn" onclick="showView('cases')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                </svg>
+                Cases
+            </button>
+            <button class="nav-btn" onclick="showView('analysis')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                    <line x1="7" y1="2" x2="7" y2="22"></line>
+                </svg>
+                Analysis
+            </button>
+            <button class="nav-btn" onclick="showView('reports')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                Reports
+            </button>
+            <button class="nav-btn" onclick="showUploadModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                Upload
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Cases View -->
+        <div id="casesView" class="view-container" style="display: block;">
+            <div class="view-header">
+                <h1>Case Management</h1>
+                <div class="view-actions">
+                    <input type="text" class="search-input" placeholder="Search cases..." onkeyup="filterCases(this.value)">
+                    <select class="filter-select" onchange="filterCasesByType(this.value)">
+                        <option value="all">All Surgery Types</option>
+                        <option value="Colorectal">Colorectal</option>
+                        <option value="Laparoscopy">Laparoscopy</option>
+                        <option value="Endoscopy">Endoscopy</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="showNewCaseModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        New Case
+                    </button>
+                </div>
+            </div>
+
+            <!-- Case Cards Grid -->
+            <div class="case-grid" id="caseGrid">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+
+        <!-- Analysis View -->
+        <div id="analysisView" class="view-container" style="display: none;">
+            <div class="analysis-options-bar" id="analysisOptionsBar">
+                <label class="cv-assist-label" title="USE_CV_ASSIST：开启=CV 种子+时间窗合并候选；关闭=纯时间窗候选。VLM 动态重建与 Final CVS 始终启用。阶段仍来自 state JSON。">
+                    <input type="checkbox" id="useCvAssistedClips" checked>
+                    <span>CV 辅助候选（USE_CV_ASSIST）</span>
+                </label>
+                <span class="cv-assist-hint">关闭后仅滑动窗粗候选 + VLM 选片/角色；动态重建仍运行。Phase 仍由 state JSON 标注。</span>
+            </div>
+            <div class="analysis-layout">
+                <!-- Left: Video Player & Timeline -->
+                <div class="analysis-left">
+                    <!-- Video Player -->
+                    <div class="video-panel">
+                        <div class="video-header">
+                            <div class="video-title-section">
+                                <h2 id="currentCaseTitle">Select a case to begin analysis</h2>
+                                <!-- Simple Phase Indicator - below title -->
+                                <div id="phaseIndicator" class="phase-indicator-simple" style="display: none;">
+                                    <span class="phase-label">Current Phase:</span>
+                                    <span id="phaseNameDisplay" class="phase-value">Preparation</span>
+                                </div>
+                            </div>
+                            <div class="video-controls-group">
+                                <button class="control-btn" onclick="togglePlayPause()" title="Play/Pause (Space)">
+                                    <svg id="playIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                    </svg>
+                                </button>
+                                <button class="control-btn" onclick="previousFrame()" title="Previous Frame (←)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="15 18 9 12 15 6"></polyline>
+                                    </svg>
+                                </button>
+                                <button class="control-btn" onclick="nextFrame()" title="Next Frame (→)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </button>
+                                <select class="speed-select" onchange="changePlaybackSpeed(this.value)">
+                                    <option value="0.25">0.25x</option>
+                                    <option value="0.5">0.5x</option>
+                                    <option value="1" selected>1x</option>
+                                    <option value="2">2x</option>
+                                    <option value="4">4x</option>
+                                </select>
+                                <button class="control-btn" onclick="takeScreenshot()" title="Take Screenshot (S)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                        <circle cx="12" cy="13" r="4"></circle>
+                                    </svg>
+                                </button>
+                                <div class="mask-toggle">
+                                    <label>
+                                        <input type="checkbox" id="maskToggle" onchange="toggleMask(this.checked)">
+                                        Show Masks
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="video-container">
+                            <div id="videoWrapper" class="video-wrapper">
+                                <div class="placeholder-logo">
+                                    <svg width="80" height="80" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <circle cx="16" cy="16" r="14"/>
+                                        <path d="M16 8 L16 24 M8 16 L24 16"/>
+                                    </svg>
+                                    <p>Select a case to start analysis</p>
+                                </div>
+                            </div>
+                            <div class="time-display">
+                                <span id="currentTime">00:00</span> / <span id="totalTime">00:00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase Timeline -->
+                    <div class="timeline-panel">
+                        <div class="timeline-header">
+                            <h3>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                                    <circle cx="12" cy="12" r="2"></circle>
+                                </svg>
+                                Phase Timeline
+                            </h3>
+                            <div class="timeline-actions">
+                                <button class="btn btn-sm" onclick="addPhase()">+ Add Phase</button>
+                                <button class="btn btn-sm" onclick="loadPhaseTemplate()">Load Template</button>
+                                <button class="btn btn-sm btn-secondary" onclick="exportPhases()">Export</button>
+                            </div>
+                        </div>
+                        <div class="timeline-container">
+                            <div id="phaseTimeline" class="phase-timeline">
+                                <div class="timeline-hint">No phases defined. Click "Add Phase" or "Load Template" to begin.</div>
+                            </div>
+                            <div class="timeline-ruler" id="timelineRuler">
+                                <!-- 时间刻度 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Scoring Panel -->
+                <div class="analysis-right">
+                    <div class="scoring-panel">
+                        <div class="panel-header">
+                            <h3>Phase Assessment</h3>
+                            <div class="current-phase-indicator" id="currentPhaseIndicator">
+                                No phase selected
+                            </div>
+                        </div>
+                        
+                        <div id="scoringForm" class="scoring-form">
+                            <div class="empty-state">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M9 11l3 3L22 4"></path>
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                                </svg>
+                                <p>Select a phase to begin assessment</p>
+                            </div>
+                        </div>
+
+                        <!-- Evidence Collection -->
+                        <div class="evidence-section" id="evidenceSection" style="display: none;">
+                            <h4>Evidence</h4>
+                            <div id="evidenceList" class="evidence-list">
+                                <!-- 动态加载证据 -->
+                            </div>
+                            <button id="addEvidenceBtn" class="btn btn-sm btn-secondary" onclick="addEvidenceFromCurrentFrame()">
+                                + Add Current Frame
+                            </button>
+                        </div>
+
+                        <!-- Save Actions -->
+                        <div class="scoring-actions" id="scoringActions" style="display: none;">
+                            <button class="btn btn-secondary" onclick="saveDraft()">Save Draft</button>
+                            <button class="btn btn-primary" onclick="submitScore()">Submit Score</button>
+                        </div>
+                    </div>
+
+                    <!-- LLM Assistant -->
+                    <div class="assistant-panel">
+                        <div class="panel-header">
+                            <h3>AI Assistant</h3>
+                            <button class="btn btn-sm btn-icon" onclick="toggleVoiceMode()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="chatContainer" class="chat-container">
+                            <p class="chat-hint">Ask questions about the surgical scene...</p>
+                        </div>
+                        <div class="chat-input-group">
+                            <input type="text" id="questionInput" placeholder="Ask a question..." onkeypress="handleQuestionKeyPress(event)">
+                            <button class="btn btn-primary" onclick="askQuestion()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports View -->
+        <div id="reportsView" class="view-container" style="display: none;">
+            <div class="view-header">
+                <h1>Reports</h1>
+                <div class="view-actions">
+                    <select class="filter-select" onchange="filterReports(this.value)">
+                        <option value="all">All Reports</option>
+                        <option value="comprehensive">Comprehensive</option>
+                        <option value="summary">Summary</option>
+                        <option value="quality">Quality Assessment</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="generateNewReport()">Generate Report</button>
+                </div>
+            </div>
+
+            <div class="reports-grid" id="reportsGrid">
+                <div class="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <p>No reports yet. Generate your first report from a case analysis.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Upload Video</h2>
+                <button class="modal-close" onclick="closeModal('uploadModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p>Click to select video or drag & drop here</p>
+                    <p class="hint">Supported: MP4, AVI (Max 2GB)</p>
+                </div>
+                <input type="file" id="fileInput" accept="video/*" style="display: none;" onchange="handleFileSelect()">
+                
+                <div class="upload-options" id="uploadOptions">
+                    <div class="form-group">
+                        <label class="cv-assist-label" title="开启：分割后生成完整 CV 逐帧分析 JSON（体积大、较慢）。关闭：仅生成阶段时间轴 JSON（极小、很快），适合纯 VLM 流水线。">
+                            <input type="checkbox" id="uploadUseCvAssist" checked>
+                            <span>生成完整 CV state（否则仅阶段时间轴）</span>
+                        </label>
+                        <span class="cv-assist-hint" style="display:block;margin-top:6px;">关闭后 outputs 中仅含 phase 信息，上传后很快可用。</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Associate with existing case:</label>
+                        <select id="caseSelect" class="form-control">
+                            <option value="">Create new case</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Camera Angle:</label>
+                        <select id="cameraAngle" class="form-control">
+                            <option value="main">Main</option>
+                            <option value="side">Side</option>
+                            <option value="overhead">Overhead</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('uploadModal')">Cancel</button>
+                <button class="btn btn-primary" id="uploadBtn" onclick="uploadFile()" disabled>Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Case Modal -->
+    <div id="newCaseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Case</h2>
+                <button class="modal-close" onclick="closeModal('newCaseModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="newCaseForm">
+                    <div class="form-group">
+                        <label>Case Name*</label>
+                        <input type="text" id="caseName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Surgery Type*</label>
+                        <select id="surgeryType" class="form-control" required>
+                            <option value="">Select type...</option>
+                            <option value="Colorectal">Colorectal Surgery</option>
+                            <option value="Laparoscopy">Laparoscopy</option>
+                            <option value="Endoscopy">Endoscopy</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="caseDate" class="form-control" lang="en-US">
+                    </div>
+                    <div class="form-group">
+                        <label>Surgeon</label>
+                        <input type="text" id="surgeon" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Institution</label>
+                        <input type="text" id="institution" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Video Upload (Optional)</label>
+                        <div class="upload-zone-small" id="newCaseUploadZone" onclick="document.getElementById('newCaseFileInput').click()">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <p id="newCaseFileLabel">Click to select video or drag & drop here</p>
+                            <p class="hint">Supported: MP4, AVI (Max 2GB)</p>
+                        </div>
+                        <input type="file" id="newCaseFileInput" accept="video/*" style="display: none;" onchange="handleNewCaseFileSelect()">
+                    </div>
+                    <div class="form-group" id="newCaseCvAssistGroup">
+                        <label class="cv-assist-label" title="与上传视频弹窗相同：完整 CV JSON 或仅阶段时间轴">
+                            <input type="checkbox" id="newCaseUploadUseCvAssist" checked>
+                            <span>生成完整 CV state（否则仅阶段时间轴）</span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="caseNotes" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('newCaseModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="createNewCase()">Create Case</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Generation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <script src="/static/phase-moment-selector.js?v=1.2"></script>
+    <script src="/static/phase-moment-selector-v4.js?v=1.0"></script>
+    <!-- VLM-first pipeline modules -->
+    <script src="/static/phase-objectives.js?v=1.0"></script>
+    <script src="/static/phase-clip-config.js?v=1.1"></script>
+    <script src="/static/cv-key-frame-proposer.js?v=1.1"></script>
+    <script src="/static/phase-clip-generator.js?v=1.0"></script>
+    <script src="/static/dynamic-clip-reconstructor.js?v=1.1"></script>
+    <script src="/static/final-cvs-module.js?v=1.2"></script>
+    <script src="/static/phase-key-clip-selector.js?v=1.0"></script>
+    <script src="/static/phase-clip-analyzer.js?v=1.2"></script>
+    <script src="/static/phase-assessment-aggregator.js?v=1.4"></script>
+    <script src="/static/finding-driven-evidence-selector.js?v=1.2"></script>
+    <script src="/static/vlm-clip-prompts.js?v=1.1"></script>
+    <script src="/static/ctd-primary-metric.js?v=1.0"></script>
+    <script src="/static/vlm-clip-analyzer-adapter.js?v=1.2"></script>
+    <script src="/static/vlm-key-clip-selector-adapter.js?v=1.3"></script>
+    <script src="/static/vlm-pipeline-orchestrator.js?v=2.0"></script>
+    <script src="/static/phase-video-analyzer.js?v=1.2"></script>
+    <script src="/static/phase-video-analyzer-v2.js?v=1.0"></script>
+    <script src="/static/phase-temporal-aggregator.js?v=1.2"></script>
+    <script src="/static/phase-score-fusion.js?v=1.2"></script>
+    <script src="/static/phase-score-fusion-v2.js?v=1.0"></script>
+    <script src="/static/phase-scoring-service.js?v=1.7"></script>
+    <script src="/static/clinical-report-builder.js?v=1.3"></script>
+    <script src="/static/report-template.js?v=1.3"></script>
+    <script src="/static/training-main.js?v=2.1"></script>
+</body>
+
+</html>

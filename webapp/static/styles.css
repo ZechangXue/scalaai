@@ -1,0 +1,1443 @@
+/* DeepSurg-AI Web Interface - Stylesheet (Modern Medical SaaS Theme) */
+
+/* ==================== Base Styles ==================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    /* Tech-inspired dark gradient background for surgical AI */
+    background: linear-gradient(135deg, #0a1929 0%, #1a2332 50%, #0d1b2a 100%);
+    background-attachment: fixed;
+    color: #333;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding-top: 70px;
+    /* Space for fixed navbar */
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* ==================== Particle Background Canvas ==================== */
+
+.particle-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    position: relative;
+    z-index: 10;
+}
+
+/* ==================== Top Navigation Bar (Blue Medical Theme) ==================== */
+
+.top-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 64px;
+    /* Tech surgical gradient - darker, more professional */
+    background: linear-gradient(90deg, #1565c0 0%, #1976d2 100%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 40px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), 0 0 40px rgba(33, 150, 243, 0.1);
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(33, 150, 243, 0.2);
+}
+
+.nav-brand h1 {
+    color: white;
+    font-size: 1.6em;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 20px rgba(33, 150, 243, 0.4);
+    animation: titleGlow 3s ease-in-out infinite;
+}
+
+@keyframes titleGlow {
+    0%, 100% {
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 20px rgba(33, 150, 243, 0.4);
+    }
+    50% {
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 30px rgba(33, 150, 243, 0.6), 0 0 40px rgba(33, 150, 243, 0.3);
+    }
+}
+
+.nav-menu {
+    display: flex;
+    gap: 8px;
+    height: 100%;
+    align-items: center;
+}
+
+.nav-item {
+    position: relative;
+    height: auto;
+    display: flex;
+    align-items: center;
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.95);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95em;
+    cursor: pointer;
+    padding: 8px 16px;
+    height: auto;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s;
+    border-radius: 6px;
+}
+
+.nav-link:hover {
+    color: white;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* ==================== Dropdowns (Modernized) ==================== */
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 64px;
+    right: 0;
+    background-color: white;
+    min-width: 220px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    border-radius: 0 0 12px 12px;
+    z-index: 1001;
+    overflow: hidden;
+    animation: fadeIn 0.2s ease-out;
+}
+
+/* 修复 hover bug: 当鼠标在 nav-item 或 dropdown-content 上时都保持显示 */
+.dropdown:hover .dropdown-content,
+.dropdown-content:hover {
+    display: block;
+}
+
+/* 确保下拉菜单和触发器之间没有间隙 */
+.dropdown {
+    position: relative;
+}
+
+.dropdown .dropdown-content {
+    margin-top: 0;
+    top: 100%;
+}
+
+.dropdown-content a {
+    color: #424242;
+    padding: 12px 18px;
+    text-decoration: none;
+    display: block;
+    transition: background 0.2s;
+    font-size: 0.95em;
+}
+
+.dropdown-content a:hover {
+    background-color: #e3f2fd;
+    color: #1976d2;
+}
+
+/* Dropdown divider */
+.dropdown-divider {
+    height: 1px;
+    background: #e0e0e0;
+    margin: 4px 0;
+}
+
+/* Future feature styling (keep class for potential future use, no label for now) */
+.dropdown-item-future {
+    position: relative;
+}
+
+/* Job List Dropdown Specifics */
+.job-list-dropdown {
+    width: 380px;
+    right: -50px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.dropdown-footer {
+    padding: 12px;
+    border-top: 1px solid #e0e0e0;
+    text-align: center;
+    background: #fafafa;
+}
+
+/* ==================== Layout (Centered Card Design) ==================== */
+
+.main-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: calc(100vh - 140px);
+    position: relative;
+    z-index: 10;
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.bottom-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    /* Tech-inspired dark glass background to match the theme */
+    background: linear-gradient(180deg, rgba(13, 27, 42, 0.95) 0%, rgba(10, 25, 41, 0.98) 100%);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.5), 0 -1px 0px rgba(33, 150, 243, 0.3);
+    z-index: 900;
+    border-top: 1px solid rgba(33, 150, 243, 0.4);
+}
+
+/* ==================== Panels (Modern Card Design with Glass Effect) ==================== */
+
+.panel {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 1px rgba(33, 150, 243, 0.5);
+    width: 100%;
+    border: 1px solid rgba(33, 150, 243, 0.2);
+}
+
+/* Segmentation Result Card - Centered, Modern with Glass Effect */
+.result-panel {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto 120px auto; /* Bottom margin for fixed voice dock */
+    padding: 0; /* 去掉卡片内边距，让视频直接悬浮在背景上 */
+    background: transparent; /* 移除白色背景 */
+    backdrop-filter: none;
+    border-radius: 0;
+    box-shadow: none;
+    border: none;
+    position: relative;
+}
+
+.result-panel h2 {
+    font-size: 1.4em;
+    margin-bottom: 20px;
+    /* 提高标题可见度：更亮的浅蓝色，并用 !important 覆盖通用 .panel h2 颜色 */
+    color: rgba(227, 242, 253, 0.92) !important;
+    text-shadow: 0 0 8px rgba(33, 150, 243, 0.7);
+    border: none;
+    padding-bottom: 0;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+}
+
+.result-panel h2::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #2196f3, transparent);
+    border-radius: 2px;
+}
+
+/* Voice/LLM Panel - Bottom Dock (美化版) - 紧凑版 */
+.qa-panel {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    padding: 12px 40px 16px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    background: transparent;
+    position: relative;
+    z-index: 10;
+    gap: 10px;
+}
+
+.panel h2 {
+    font-size: 1.2em;
+    margin-bottom: 12px;
+    color: #424242;
+    border: none;
+    padding-bottom: 0;
+    font-weight: 600;
+}
+
+/* ==================== Buttons (Blue Theme) ==================== */
+
+.btn {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-sm {
+    padding: 6px 14px;
+    font-size: 0.85em;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+    color: white;
+    border: 1px solid rgba(33, 150, 243, 0.4);
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.5);
+}
+
+.btn-secondary {
+    background: #f5f5f5;
+    color: #424242;
+}
+
+.btn-secondary:hover {
+    background: #eeeeee;
+}
+
+/* Stop Button for Voice Mode - dark theme */
+.btn-stop {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    min-width: 80px;
+    border: 1px solid rgba(33, 150, 243, 0.5);
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.btn-stop:hover {
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.5);
+    transform: translateY(-1px);
+}
+
+.btn-mic {
+    padding: 8px 12px;
+    background: rgba(33, 150, 243, 0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(33, 150, 243, 0.3);
+    border-radius: 8px;
+    transition: all 0.2s;
+    color: #64b5f6;
+}
+
+.btn-mic:hover {
+    background: rgba(33, 150, 243, 0.25);
+    border-color: rgba(33, 150, 243, 0.5);
+    box-shadow: 0 0 12px rgba(33, 150, 243, 0.3);
+}
+
+.btn-mic.active {
+    background: linear-gradient(135deg, rgba(255, 235, 238, 0.95) 0%, rgba(255, 205, 210, 0.85) 100%);
+    border-color: #ffcdd2;
+    animation: pulse 2s infinite;
+}
+
+/* ==================== Job List Items (in Dropdown) ==================== */
+
+.jobs-list {
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+.job-item {
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.job-item:hover {
+    border-color: #2196f3;
+    background: #e3f2fd;
+    transform: translateY(-1px);
+}
+
+.job-item.selected {
+    border-color: #2196f3;
+    background: #e3f2fd;
+    border-left: 4px solid #2196f3;
+}
+
+.job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.job-filename {
+    font-weight: 600;
+    font-size: 0.9em;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+}
+
+.job-status {
+    font-size: 0.8em;
+    padding: 2px 8px;
+    border-radius: 10px;
+    display: inline-block;
+}
+
+.status-queued {
+    background: #fff9c4;
+    color: #f57f17;
+}
+
+.status-running {
+    background: #bbdefb;
+    color: #1565c0;
+}
+
+.status-done {
+    background: #c8e6c9;
+    color: #2e7d32;
+}
+
+.status-error {
+    background: #ffcdd2;
+    color: #c62828;
+}
+
+/* ==================== Progress Bar (Blue Theme) ==================== */
+
+.progress-container {
+    margin-top: 12px;
+}
+
+.progress-label {
+    font-size: 0.9em;
+    color: #616161;
+    margin-bottom: 6px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e3f2fd;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2196f3 0%, #1976d2 100%);
+    transition: width 0.3s ease;
+}
+
+/* ==================== Frame/Image Container (Centered Video) ==================== */
+
+.frame-container,
+.image-container {
+    height: auto;
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* 去掉内部白色半透明卡片背景和边框，直接悬浮在整体背景上 */
+    background: transparent;
+    backdrop-filter: none;
+    border-radius: 0;
+    padding: 0;
+    width: 100%;
+    overflow: hidden;
+    border: none;
+}
+
+.result-video,
+.result-image {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: block;
+}
+
+/* ==================== Voice/LLM Dock (Bottom Panel) ==================== */
+
+.qa-panel {
+    padding: 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.qa-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.qa-header h2 {
+    font-size: 1em;
+    margin: 0;
+    color: #64b5f6;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-shadow: 0 0 10px rgba(33, 150, 243, 0.3);
+}
+
+/* Voice Dock Layout - 精致化 with dark theme */
+.voice-dock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, rgba(33, 150, 243, 0.15) 0%, rgba(25, 118, 210, 0.2) 100%);
+    border-radius: 12px;
+    border: 1px solid rgba(33, 150, 243, 0.4);
+    margin-bottom: 0;
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.voice-dock-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.voice-dock-icon {
+    font-size: 1.3em;
+}
+
+.voice-dock-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.voice-status-label {
+    font-size: 0.9em;
+    font-weight: 600;
+    color: #64b5f6;
+    text-shadow: 0 0 8px rgba(100, 181, 246, 0.3);
+}
+
+.ai-response-preview {
+    font-size: 0.8em;
+    color: #90caf9;
+    max-width: 600px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.8;
+}
+
+.voice-dock-right {
+    display: flex;
+    gap: 12px;
+}
+
+/* 聊天容器 - 深色科技风格，固定高度（平衡版：能看到多轮对话）*/
+.chat-container {
+    height: 150px;
+    max-height: 150px;
+    min-height: 150px;
+    overflow-y: auto;
+    padding: 10px;
+    /* 深色半透明背景，与整体主题一致 */
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(33, 150, 243, 0.3);
+    border-radius: 10px;
+    margin-bottom: 0;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+    scroll-behavior: smooth;
+}
+
+.chat-message {
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-bottom: 5px;
+    max-width: 85%;
+    font-size: 0.87em;
+    line-height: 1.3;
+    word-wrap: break-word;
+}
+
+.chat-message.user {
+    background: linear-gradient(135deg, rgba(33, 150, 243, 0.25) 0%, rgba(25, 118, 210, 0.3) 100%);
+    color: #e3f2fd;
+    margin-left: auto;
+    border: 1px solid rgba(33, 150, 243, 0.4);
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2);
+}
+
+.chat-message.assistant {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #e3f2fd;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* QA Controls - 恢复显示 */
+.qa-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.qa-input {
+    display: flex;
+    gap: 12px;
+    flex: 1;
+}
+
+.qa-input input {
+    flex: 1;
+    padding: 8px 14px;
+    border: 1px solid rgba(33, 150, 243, 0.3);
+    border-radius: 8px;
+    font-size: 0.9em;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    color: #e3f2fd;
+    transition: all 0.2s;
+}
+
+.qa-input input::placeholder {
+    color: rgba(144, 202, 249, 0.5);
+}
+
+.qa-input input:focus {
+    outline: none;
+    border-color: #2196f3;
+    background: rgba(0, 0, 0, 0.4);
+    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2), 0 2px 8px rgba(33, 150, 243, 0.15);
+}
+
+/* 恢复示例按钮显示（紧凑版）*/
+.qa-examples {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+}
+
+.hint-text {
+    font-size: 0.8em;
+    color: #90caf9;
+    white-space: nowrap;
+    opacity: 0.8;
+}
+
+.example-btn {
+    padding: 4px 10px;
+    background: rgba(33, 150, 243, 0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(33, 150, 243, 0.3);
+    border-radius: 16px;
+    font-size: 0.8em;
+    cursor: pointer;
+    white-space: nowrap;
+    color: #90caf9;
+    transition: all 0.2s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.example-btn:hover {
+    background: linear-gradient(135deg, rgba(33, 150, 243, 0.3) 0%, rgba(30, 136, 229, 0.35) 100%);
+    color: #e3f2fd;
+    border-color: #2196f3;
+    box-shadow: 0 2px 6px rgba(33, 150, 243, 0.4);
+    transform: translateY(-1px);
+}
+
+/* Voice Status Styles */
+.voice-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: 500;
+}
+
+.voice-status.listening {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.voice-status.processing {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.voice-status.speaking {
+    background: #e8f5e9;
+    color: #388e3c;
+}
+
+.btn-mic {
+    padding: 10px 16px;
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-mic.active {
+    background: #ffebee;
+    border-color: #ffcdd2;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 6px rgba(255, 107, 107, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 去掉 Segmentation Result 卡片的发光描边效果，保持简洁悬浮风格 */
+.result-panel::before {
+    content: none;
+}
+
+/* Scan line effect for tech feel - only show when displaying logo */
+.deepsurg-logo::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(33, 150, 243, 0.5), transparent);
+    animation: scan 3s linear infinite;
+    pointer-events: none;
+    opacity: 0.3;
+}
+
+@keyframes scan {
+    0% {
+        transform: translateY(0);
+    }
+    100% {
+        transform: translateY(500px);
+    }
+}
+
+.frame-container,
+.image-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.deepsurg-logo {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}
+
+/* ==================== Additional Utility Styles ==================== */
+
+.hint {
+    color: #757575;
+    font-size: 0.95em;
+    text-align: center;
+    padding: 20px;
+}
+
+.empty-state {
+    color: #64b5f6;
+    font-size: 0.9em;
+    text-align: center;
+    padding: 15px;
+    font-style: italic;
+    opacity: 0.6;
+}
+
+/* System messages - 融入深色主题，极简样式 */
+.chat-message.system {
+    background: rgba(33, 150, 243, 0.06);
+    backdrop-filter: blur(8px);
+    color: #64b5f6;
+    font-style: italic;
+    font-size: 0.78em;
+    border: 1px solid rgba(33, 150, 243, 0.15);
+    text-align: center;
+    margin: 1px auto;
+    padding: 3px 8px;
+    max-width: 90%;
+    opacity: 0.7;
+}
+
+/* Loading消息（Thinking...）更小更不突兀 */
+.chat-message.system[data-loading="true"] {
+    font-size: 0.72em;
+    padding: 2px 6px;
+    opacity: 0.6;
+    margin: 0 auto;
+}
+
+/* Job item details */
+.job-progress {
+    font-size: 0.8em;
+    color: #616161;
+    margin-top: 4px;
+}
+
+.job-type {
+    font-size: 1.2em;
+}
+
+.job-error {
+    font-size: 0.8em;
+    color: #c62828;
+    margin-top: 4px;
+    padding: 4px 8px;
+    background: #ffebee;
+    border-radius: 4px;
+}
+
+/* ==================== Reference Frame Trigger (Hidden for demo) ==================== */
+
+.chat-image-container {
+    margin-top: 5px;
+    margin-bottom: 5px;
+    display: none; /* Hidden for demo version */
+}
+
+.reference-frame-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(33, 150, 243, 0.15);
+    border: 1px solid rgba(33, 150, 243, 0.3);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    max-width: 100%;
+    backdrop-filter: blur(8px);
+}
+
+.reference-frame-trigger:hover {
+    background: rgba(33, 150, 243, 0.25);
+    border-color: rgba(33, 150, 243, 0.5);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.trigger-icon {
+    font-size: 1.1em;
+}
+
+.trigger-text {
+    font-size: 0.9em;
+    color: #90caf9;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==================== DeepSurg 3D Logo ==================== */
+
+.deepsurg-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    animation: fadeIn 0.8s ease-out;
+}
+
+.logo-3d {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    perspective: 1000px;
+}
+
+.logo-text {
+    font-size: 5em;
+    font-weight: 800;
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 50%, #0d47a1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 3px;
+    text-shadow: 
+        4px 4px 8px rgba(33, 150, 243, 0.3),
+        8px 8px 16px rgba(33, 150, 243, 0.2),
+        12px 12px 24px rgba(33, 150, 243, 0.1);
+    animation: float 3s ease-in-out infinite;
+    position: relative;
+    display: block;
+}
+
+.logo-text::before {
+    content: 'DeepSurg';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    z-index: -1;
+    background: linear-gradient(135deg, rgba(33, 150, 243, 0.3) 0%, rgba(25, 118, 210, 0.2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: blur(8px);
+}
+
+.logo-subtitle {
+    font-size: 1.3em;
+    font-weight: 500;
+    color: #64b5f6;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    opacity: 0.9;
+    text-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.logo-hint {
+    font-size: 1.05em;
+    color: #90caf9;
+    text-align: center;
+    margin-top: 10px;
+    opacity: 0.8;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotateX(0deg);
+    }
+    50% {
+        transform: translateY(-10px) rotateX(5deg);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 0.7;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+/* ==================== Image Modal ==================== */
+
+.image-modal {
+    display: none;
+    /* Hidden by default */
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.85);
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.image-modal-content {
+    position: relative;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 90%;
+    max-height: 90%;
+}
+
+.image-modal-img {
+    max-width: 100%;
+    max-height: 85vh;
+    border-radius: 4px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+    object-fit: contain;
+}
+
+.image-modal-caption {
+    margin-top: 15px;
+    color: #fff;
+    font-size: 1.1em;
+    text-align: center;
+}
+
+.image-modal-close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    color: #f1f1f1;
+    font-size: 35px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    line-height: 1;
+}
+
+.image-modal-close:hover,
+.image-modal-close:focus {
+    color: #bbb;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* ==================== Voice Mode UI (Speech-to-Speech) ==================== */
+
+.voice-mode-ui {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+    padding: 30px 20px;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    animation: voiceModeFadeIn 0.4s ease-out;
+}
+
+@keyframes voiceModeFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.voice-mode-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+}
+
+/* 大号发光球体容器 */
+.voice-sphere-container {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.voice-sphere {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(33, 150, 243, 0.4), rgba(100, 181, 246, 0.2), transparent 70%);
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: visible;
+    box-shadow: 
+        0 0 40px rgba(33, 150, 243, 0.5),
+        inset 0 0 30px rgba(100, 181, 246, 0.2);
+    animation: spherePulse 3s ease-in-out infinite;
+}
+
+@keyframes spherePulse {
+    0%, 100% {
+        box-shadow: 
+            0 0 40px rgba(33, 150, 243, 0.5),
+            inset 0 0 30px rgba(100, 181, 246, 0.2);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 
+            0 0 55px rgba(33, 150, 243, 0.7),
+            inset 0 0 35px rgba(100, 181, 246, 0.3);
+        transform: scale(1.05);
+    }
+}
+
+/* 动态粒子效果 */
+.voice-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: visible;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* 粉色粒子 */
+.particle.particle-1,
+.particle.particle-3,
+.particle.particle-5,
+.particle.particle-7,
+.particle.particle-9 {
+    background: rgba(255, 107, 181, 0.8);
+    box-shadow: 0 0 6px rgba(255, 107, 181, 0.6);
+}
+
+/* 蓝色/青色粒子 */
+.particle.particle-2,
+.particle.particle-4,
+.particle.particle-6,
+.particle.particle-8,
+.particle.particle-10 {
+    background: rgba(100, 181, 246, 0.8);
+    box-shadow: 0 0 6px rgba(100, 181, 246, 0.6);
+}
+
+/* 粒子动画 - 波形运动 */
+.particle-1 {
+    top: 20%;
+    left: 10%;
+    animation: particleWave1 2s ease-in-out infinite;
+}
+
+.particle-2 {
+    top: 30%;
+    left: 20%;
+    animation: particleWave2 2s ease-in-out infinite 0.2s;
+}
+
+.particle-3 {
+    top: 40%;
+    left: 15%;
+    animation: particleWave1 2s ease-in-out infinite 0.4s;
+}
+
+.particle-4 {
+    top: 50%;
+    left: 25%;
+    animation: particleWave2 2s ease-in-out infinite 0.6s;
+}
+
+.particle-5 {
+    top: 60%;
+    left: 20%;
+    animation: particleWave1 2s ease-in-out infinite 0.8s;
+}
+
+.particle-6 {
+    top: 70%;
+    left: 30%;
+    animation: particleWave2 2s ease-in-out infinite 1s;
+}
+
+.particle-7 {
+    top: 50%;
+    left: 50%;
+    animation: particleWave1 2s ease-in-out infinite 1.2s;
+}
+
+.particle-8 {
+    top: 40%;
+    left: 60%;
+    animation: particleWave2 2s ease-in-out infinite 1.4s;
+}
+
+.particle-9 {
+    top: 30%;
+    left: 70%;
+    animation: particleWave1 2s ease-in-out infinite 1.6s;
+}
+
+.particle-10 {
+    top: 20%;
+    left: 80%;
+    animation: particleWave2 2s ease-in-out infinite 1.8s;
+}
+
+@keyframes particleWave1 {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.6;
+    }
+    25% {
+        transform: translate(12px, -10px) scale(1.2);
+        opacity: 1;
+    }
+    50% {
+        transform: translate(24px, 0) scale(1);
+        opacity: 0.8;
+    }
+    75% {
+        transform: translate(12px, 10px) scale(1.2);
+        opacity: 1;
+    }
+}
+
+@keyframes particleWave2 {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.6;
+    }
+    25% {
+        transform: translate(-12px, -10px) scale(1.2);
+        opacity: 1;
+    }
+    50% {
+        transform: translate(-24px, 0) scale(1);
+        opacity: 0.8;
+    }
+    75% {
+        transform: translate(-12px, 10px) scale(1.2);
+        opacity: 1;
+    }
+}
+
+/* 波形线条 SVG */
+.voice-wave-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.wave-svg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.wave-path {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    animation: waveMove 2s ease-in-out infinite;
+}
+
+.wave-path-1 {
+    stroke: rgba(255, 107, 181, 0.6);
+    animation-delay: 0s;
+}
+
+.wave-path-2 {
+    stroke: rgba(100, 181, 246, 0.6);
+    animation-delay: 0.3s;
+}
+
+.wave-path-3 {
+    stroke: rgba(255, 107, 181, 0.4);
+    animation-delay: 0.6s;
+}
+
+@keyframes waveMove {
+    0%, 100% {
+        transform: translateX(-8px);
+        opacity: 0.6;
+    }
+    50% {
+        transform: translateX(8px);
+        opacity: 1;
+    }
+}
+
+/* 状态文字 */
+/* 状态文字 */
+.voice-status-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.voice-query-text {
+    font-size: 0.85em;
+    color: #90caf9;
+    opacity: 0.8;
+    min-height: 16px;
+    font-weight: 400;
+}
+
+.voice-listening-label {
+    font-size: 1.2em;
+    font-weight: 500;
+    color: #e3f2fd;
+    text-shadow: 0 0 6px rgba(227, 242, 253, 0.5);
+    letter-spacing: 0.5px;
+}
+
+.voice-mic-icon-small {
+    font-size: 1em;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 4px rgba(100, 181, 246, 0.5));
+}
+
+.voice-listening-label {
+    font-size: 1.2em;
+    font-weight: 500;
+    color: #e3f2fd;
+    text-shadow: 0 0 6px rgba(227, 242, 253, 0.5);
+    letter-spacing: 0.5px;
+}
+
+.voice-mic-icon-small {
+    font-size: 1em;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 4px rgba(100, 181, 246, 0.5));
+}
+
+/* 停止按钮 */
+.btn-stop-voice {
+    padding: 8px 20px;
+    background: linear-gradient(135deg, rgba(244, 67, 54, 0.9) 0%, rgba(211, 47, 47, 0.9) 100%);
+    color: white;
+    border: 1px solid rgba(244, 67, 54, 0.5);
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 3px 10px rgba(244, 67, 54, 0.3);
+    min-width: 80px;
+}
+
+.btn-stop-voice:hover {
+    background: linear-gradient(135deg, rgba(244, 67, 54, 1) 0%, rgba(211, 47, 47, 1) 100%);
+    box-shadow: 0 6px 16px rgba(244, 67, 54, 0.5);
+    transform: translateY(-2px);
+}
+
+/* ==================== Phase Indicator Styles ==================== */
+.phase-indicator-simple {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, rgba(79, 70, 229, 0.15) 0%, rgba(124, 58, 237, 0.1) 100%);
+    border-left: 3px solid #7C3AED;
+    border-radius: 4px;
+}
+
+.phase-indicator-simple .phase-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+}
+
+.phase-indicator-simple .phase-value {
+    color: #A78BFA;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.phase-indicator-simple .phase-value.dissection {
+    color: #FBBF24;
+}
