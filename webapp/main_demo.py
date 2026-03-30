@@ -40,7 +40,7 @@ templates = Jinja2Templates(directory=str(WEBAPP_DIR / "templates"))
 @app.get("/demo", response_class=HTMLResponse)
 async def demo_eval_page(request: Request):
     """极简上传 + Calot 单阶段评估 + Report（无训练主界面其它功能）。"""
-    return templates.TemplateResponse("demo_eval.html", {"request": request})
+    return templates.TemplateResponse(request, "demo_eval.html")
 
 
 # 在 Uvicorn 创建事件循环之前生效；任意方式加载本模块（含 python -m uvicorn webapp.main_demo:app）都会执行

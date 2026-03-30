@@ -2,11 +2,64 @@
 13类组织分割视频处理模块
 使用effb4_weighted模型处理视频，支持13类组织识别和文字标注
 """
+import shutil
+import subprocess
 import cv2
 import numpy as np
 from pathlib import Path
 from typing import Optional, Tuple
 from tqdm import tqdm
+
+
+def _remux_mp4_for_browser_inplace(path: Path, fps: float) -> bool:
+    """
+    OpenCV 在 Linux/ARM 上常回退到 mp4v，浏览器 <video> 可能无法解码。
+    若系统有 ffmpeg，则原地替换为 H.264 + yuv420p + faststart，便于各浏览器播放。
+    """
+    if shutil.which("ffmpeg") is None:
+        return False
+    tmp = path.with_name(path.stem + ".__webtmp__.mp4")
+    try:
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            str(path),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "fast",
+            "-crf",
+            "23",
+            "-pix_fmt",
+            "yuv420p",
+            "-r",
+            str(fps),
+            "-movflags",
+            "+faststart",
+            "-an",
+            str(tmp),
+        ]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+        if r.returncode != 0 or not tmp.exists() or tmp.stat().st_size == 0:
+            if tmp.exists():
+                tmp.unlink(missing_ok=True)
+            if r.stderr:
+                print(f"[Video] ffmpeg remux failed for {path.name}: {r.stderr[:300]}")
+            return False
+        tmp.replace(path)
+        return True
+    except Exception as exc:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+        print(f"[Video] ffmpeg remux exception for {path.name}: {exc}")
+        return False
 
 try:
     # Add src directory to path for importing predict_masks_api
@@ -171,6 +224,18 @@ def process_video_hybrid(
         if not test_cap.isOpened():
             raise RuntimeError(f"Output video file cannot be opened: {path}")
         test_cap.release()
+
+    # 浏览器兼容：mp4v/avc1 软解产物在部分环境下无法在 <video> 中解码，转 H.264
+    remuxed = 0
+    for path in [demo_video_path, original_video_path]:
+        if _remux_mp4_for_browser_inplace(path, float(fps)):
+            remuxed += 1
+    if remuxed:
+        print(f"   Web 兼容转码(H.264/libx264): {remuxed} 个文件")
+    elif shutil.which("ffmpeg") is None:
+        print(
+            "   [提示] 未检测到 ffmpeg：若网页「视频加载失败」，请安装 ffmpeg 后重新跑分割。"
+        )
     
     # 保存预测结果到npz文件（供LLM模块使用）
     output_dir = demo_video_path.parent

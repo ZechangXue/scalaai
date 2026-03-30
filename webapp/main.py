@@ -81,9 +81,11 @@ BASE_DIR = WEBAPP_DIR.parent
 app.mount("/static", StaticFiles(directory=str(WEBAPP_DIR / "static")), name="static")
 
 # 挂载 LLM outputs 目录（用于 phase data）
+# 必须在启动时创建目录并始终挂载：若仅当目录「已存在」才 mount，首次部署 EC2 时
+# 目录尚未创建会导致永远不挂载，/llm/outputs/*.json 永久 404，Demo 会一直轮询失败。
 LLM_OUTPUTS_DIR = BASE_DIR / "llm" / "outputs"
-if LLM_OUTPUTS_DIR.exists():
-    app.mount("/llm/outputs", StaticFiles(directory=str(LLM_OUTPUTS_DIR)), name="llm_outputs")
+LLM_OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/llm/outputs", StaticFiles(directory=str(LLM_OUTPUTS_DIR)), name="llm_outputs")
 
 # 模板
 templates = Jinja2Templates(directory=str(WEBAPP_DIR / "templates"))
@@ -823,13 +825,13 @@ async def vlm_log_phase_tokens(request: Request):
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     """主页"""
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request, "index.html")
 
 
 @app.get("/training", response_class=HTMLResponse)
 async def training_interface(request: Request):
     """Training系统主界面"""
-    return templates.TemplateResponse("training.html", {"request": request})
+    return templates.TemplateResponse(request, "training.html")
 
 
 @app.post("/upload", response_model=UploadResponse)

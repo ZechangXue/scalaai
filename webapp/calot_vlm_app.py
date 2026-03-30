@@ -34,7 +34,7 @@ jobs = JobStore()
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse("calot_vlm.html", {"request": request})
+    return templates.TemplateResponse(request, "calot_vlm.html")
 
 
 async def _save_upload(file: UploadFile) -> Path:

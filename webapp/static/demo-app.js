@@ -490,8 +490,10 @@
             videoElement = document.getElementById('demoVideo');
             videoElementOriginal = document.getElementById('demoVideoOriginal');
             window.videoElement = videoElement;
-            videoElement.crossOrigin = 'anonymous';
-            videoElement.src = segUrl;
+            // 同域视频不要设 crossOrigin，否则部分浏览器对 /videos/ 的加载会失败；与主站 main.js 行为一致。
+            const absSeg = new URL(segUrl, window.location.href).href;
+            videoElement.removeAttribute('crossorigin');
+            videoElement.src = absSeg;
             let originalUrl = segUrl;
             if (segUrl.endsWith('_demo.mp4')) {
                 originalUrl = segUrl.replace('_demo.mp4', '_demo_original.mp4');
@@ -499,12 +501,22 @@
                 originalUrl = segUrl.replace(/\.mp4$/i, '') + '_original.mp4';
             }
             if (videoElementOriginal) {
-                videoElementOriginal.crossOrigin = 'anonymous';
-                videoElementOriginal.src = originalUrl;
+                videoElementOriginal.removeAttribute('crossorigin');
+                videoElementOriginal.src = new URL(originalUrl, window.location.href).href;
             }
             await new Promise((res, rej) => {
+                const onErr = () => {
+                    const code = videoElement.error && videoElement.error.code;
+                    const hint =
+                        code === 3
+                            ? '（解码失败：多为 MP4 编码非浏览器兼容，需服务端用 ffmpeg 转 H.264）'
+                            : code === 4
+                              ? '（格式不支持或 URL 无效）'
+                              : '';
+                    rej(new Error('视频加载失败' + (code != null ? ' (MediaError ' + code + ')' : '') + hint));
+                };
                 videoElement.onloadedmetadata = () => res();
-                videoElement.onerror = () => rej(new Error('视频加载失败'));
+                videoElement.onerror = onErr;
             });
             if (videoElementOriginal) {
                 await new Promise((res) => {
